@@ -28,6 +28,27 @@ $titles = [
 ];
 
 $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
+
+// Dynamic stats from database with safe fallback
+$stat_courts = '50+';
+$stat_users = '1000+';
+$stat_bookings = '5000+';
+$available_courts_today = 5;
+
+if ($pdo) {
+    try {
+        $cCount = (int) $pdo->query("SELECT COUNT(*) FROM tb_court")->fetchColumn();
+        if ($cCount > 0) $stat_courts = $cCount . '+';
+
+        $availCount = (int) $pdo->query("SELECT COUNT(*) FROM tb_court WHERE status = 'tersedia'")->fetchColumn();
+        if ($availCount > 0) $available_courts_today = $availCount;
+    } catch (PDOException $e) {}
+
+    try {
+        $bCount = (int) $pdo->query("SELECT COUNT(*) FROM tb_booking")->fetchColumn();
+        if ($bCount > 0) $stat_bookings = number_format($bCount, 0, ',', '.') . '+';
+    } catch (PDOException $e) {}
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -35,6 +56,9 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo $page_title; ?></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         :root {
@@ -44,7 +68,26 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
             --light-color: #F8FAFC;
         }
         body {
-            font-family: 'Inter', 'Roboto', sans-serif;
+            font-family: 'Inter', sans-serif;
+        }
+        h1, h2, h3, h4 {
+            font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out both;
+        }
+        .animate-fade-in-delay {
+            animation: fadeInUp 0.7s ease-out 0.15s both;
         }
         .nav-link {
             position: relative;
@@ -66,17 +109,25 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
             width: 100%;
         }
         .nav-link.active {
-            color: var(--primary-color);
+            color: var(--accent-color);
+            font-weight: 600;
         }
         .cta-btn {
             background: var(--accent-color);
             color: var(--dark-color);
-            padding: 0.75rem 2rem;
+            padding: 0.65rem 1.5rem;
             border-radius: 0.5rem;
             font-weight: 600;
             transition: all 0.3s ease;
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             text-decoration: none;
+        }
+        @media (min-width: 640px) {
+            .cta-btn {
+                padding: 0.75rem 1.75rem;
+            }
         }
         .cta-btn:hover {
             transform: translateY(-2px);
@@ -87,32 +138,36 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
 <body class="bg-slate-50 text-slate-900">
 
     <!-- NAVBAR -->
-    <nav class="bg-white shadow-md sticky top-0 z-50">
+    <nav class="bg-emerald-700/95 backdrop-blur-md text-white shadow-lg sticky top-0 z-50 border-b border-emerald-600/50">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-16">
                 <div class="flex-shrink-0 flex items-center">
-                    <a href="index.php" class="text-2xl font-bold" style="color: var(--primary-color);">
-                        🏸 Booking Lapangan
+                    <a href="index.php" class="text-lg sm:text-xl lg:text-2xl font-bold text-white flex items-center gap-2">
+                        <span>🏸</span>
+                        <span>Booking <span class="text-yellow-300">Lapangan</span></span>
                     </a>
                 </div>
 
-                <div class="hidden md:flex items-center space-x-8">
-                    <a href="index.php?page=home" class="nav-link <?php echo ($current_page === 'home') ? 'active' : ''; ?>" style="color: <?php echo ($current_page === 'home') ? 'var(--primary-color)' : '#666'; ?>">
+                <div class="hidden md:flex items-center space-x-6 lg:space-x-8">
+                    <a href="index.php?page=home" class="nav-link text-sm lg:text-base <?php echo ($current_page === 'home') ? 'active text-yellow-300' : 'text-emerald-50 hover:text-yellow-300'; ?>">
                         Beranda
                     </a>
-                    <a href="index.php?page=booking" class="nav-link <?php echo ($current_page === 'booking') ? 'active' : ''; ?>" style="color: <?php echo ($current_page === 'booking') ? 'var(--primary-color)' : '#666'; ?>">
+                    <a href="index.php?page=booking" class="nav-link text-sm lg:text-base <?php echo ($current_page === 'booking') ? 'active text-yellow-300' : 'text-emerald-50 hover:text-yellow-300'; ?>">
                         Booking
                     </a>
-                    <a href="index.php?page=history" class="nav-link <?php echo ($current_page === 'history') ? 'active' : ''; ?>" style="color: <?php echo ($current_page === 'history') ? 'var(--primary-color)' : '#666'; ?>">
+                    <a href="index.php?page=history" class="nav-link text-sm lg:text-base <?php echo ($current_page === 'history') ? 'active text-yellow-300' : 'text-emerald-50 hover:text-yellow-300'; ?>">
                         Riwayat
                     </a>
-                    <a href="index.php?page=about" class="nav-link <?php echo ($current_page === 'about') ? 'active' : ''; ?>" style="color: <?php echo ($current_page === 'about') ? 'var(--primary-color)' : '#666'; ?>">
+                    <a href="index.php?page=about" class="nav-link text-sm lg:text-base <?php echo ($current_page === 'about') ? 'active text-yellow-300' : 'text-emerald-50 hover:text-yellow-300'; ?>">
                         Tentang
+                    </a>
+                    <a href="index.php?page=booking" class="bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold text-xs lg:text-sm px-4 py-2 rounded-lg shadow transition transform hover:-translate-y-0.5">
+                        Booking Sekarang
                     </a>
                 </div>
 
                 <div class="md:hidden">
-                    <button class="text-gray-700 hover:text-emerald-600" onclick="toggleMobileMenu()">
+                    <button class="text-white hover:text-yellow-300 p-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-300" onclick="toggleMobileMenu()" aria-label="Toggle Menu">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
                         </svg>
@@ -120,11 +175,12 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
                 </div>
             </div>
 
-            <div id="mobileMenu" class="hidden md:hidden pb-4">
-                <a href="index.php?page=home" class="block px-2 py-2 text-gray-700 hover:text-emerald-600">Beranda</a>
-                <a href="index.php?page=booking" class="block px-2 py-2 text-gray-700 hover:text-emerald-600">Booking</a>
-                <a href="index.php?page=history" class="block px-2 py-2 text-gray-700 hover:text-emerald-600">Riwayat</a>
-                <a href="index.php?page=about" class="block px-2 py-2 text-gray-700 hover:text-emerald-600">Tentang</a>
+            <div id="mobileMenu" class="hidden md:hidden pb-4 pt-2 border-t border-emerald-600/60 space-y-1">
+                <a href="index.php?page=home" class="block px-3 py-2 rounded-md text-base font-medium <?php echo ($current_page === 'home') ? 'bg-emerald-800 text-yellow-300' : 'text-emerald-50 hover:bg-emerald-600 hover:text-white'; ?>">Beranda</a>
+                <a href="index.php?page=booking" class="block px-3 py-2 rounded-md text-base font-medium <?php echo ($current_page === 'booking') ? 'bg-emerald-800 text-yellow-300' : 'text-emerald-50 hover:bg-emerald-600 hover:text-white'; ?>">Booking</a>
+                <a href="index.php?page=history" class="block px-3 py-2 rounded-md text-base font-medium <?php echo ($current_page === 'history') ? 'bg-emerald-800 text-yellow-300' : 'text-emerald-50 hover:bg-emerald-600 hover:text-white'; ?>">Riwayat</a>
+                <a href="index.php?page=about" class="block px-3 py-2 rounded-md text-base font-medium <?php echo ($current_page === 'about') ? 'bg-emerald-800 text-yellow-300' : 'text-emerald-50 hover:bg-emerald-600 hover:text-white'; ?>">Tentang</a>
+                <a href="index.php?page=booking" class="block mt-2 text-center bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-semibold px-3 py-2.5 rounded-lg shadow">Booking Sekarang</a>
             </div>
         </div>
     </nav>
@@ -138,45 +194,63 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
         <?php if ($current_page === 'home'): ?>
 
             <!-- HERO SECTION -->
-            <section class="bg-gradient-to-r from-slate-900 via-emerald-900 to-slate-900 text-white py-20">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
-                        <div>
-                            <h1 class="text-5xl md:text-6xl font-bold mb-6 leading-tight">
+            <section class="bg-gradient-to-r from-slate-900 via-emerald-900 to-slate-900 text-white py-6 sm:py-8 md:py-8 lg:py-10 min-h-[calc(100vh-4rem)] flex items-center">
+                <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8 lg:gap-12 items-center">
+                        <div class="text-center md:text-left animate-fade-in-up">
+                            <h1 class="text-[clamp(1.75rem,3.4vw,3.15rem)] font-bold mb-3 lg:mb-4 leading-[1.15]">
                                 Booking Lapangan <span style="color: var(--accent-color);">Badminton</span> Mudah & Cepat
                             </h1>
-                            <p class="text-xl text-gray-300 mb-8 leading-relaxed">
+                            <p class="text-[clamp(0.875rem,1.15vw,1.075rem)] text-gray-200 mb-4 lg:mb-5 leading-relaxed max-w-xl mx-auto md:mx-0">
                                 Temukan dan pesan lapangan badminton favorit Anda dengan mudah. Sistem transparan, harga terjangkau, dan pelayanan terbaik.
                             </p>
-                            <div class="flex gap-4">
-                                <a href="index.php?page=booking" class="cta-btn">
-                                    Mulai Booking Sekarang
-                                </a>
-                                <a href="index.php?page=about" class="cta-btn" style="background: transparent; border: 2px solid var(--accent-color); color: var(--accent-color);">
-                                    Pelajari Lebih Lanjut
-                                </a>
-                            </div>
 
-                            <div class="grid grid-cols-3 gap-6 mt-12">
-                                <div class="text-center">
-                                    <div class="text-4xl font-bold" style="color: var(--accent-color);">50+</div>
-                                    <p class="text-gray-300 mt-2">Lapangan</p>
+                            <!-- Quick Availability Search -->
+                            <form action="index.php" method="GET" class="bg-white/10 backdrop-blur-md border border-white/15 rounded-xl p-2.5 sm:p-3 mb-4 lg:mb-5 max-w-xl mx-auto md:mx-0">
+                                <input type="hidden" name="page" value="booking">
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    <input type="date" name="date" value="<?php echo date('Y-m-d'); ?>" min="<?php echo date('Y-m-d'); ?>" class="w-full bg-slate-900/70 text-white text-xs sm:text-sm rounded-lg px-3 py-2 border border-white/15 focus:outline-none focus:border-yellow-400" aria-label="Tanggal Main">
+                                    <select name="time" class="w-full bg-slate-900/70 text-white text-xs sm:text-sm rounded-lg px-3 py-2 border border-white/15 focus:outline-none focus:border-yellow-400" aria-label="Jam Main">
+                                        <option value="">Semua Jam</option>
+                                        <option value="08:00">Pagi (08:00 - 12:00)</option>
+                                        <option value="13:00">Siang (13:00 - 17:00)</option>
+                                        <option value="18:00">Malam (18:00 - 22:00)</option>
+                                    </select>
+                                    <button type="submit" class="w-full bg-yellow-400 hover:bg-yellow-300 text-slate-900 font-bold text-xs sm:text-sm rounded-lg px-4 py-2 transition cursor-pointer">
+                                        Cek Jadwal →
+                                    </button>
                                 </div>
-                                <div class="text-center">
-                                    <div class="text-4xl font-bold" style="color: var(--accent-color);">1000+</div>
-                                    <p class="text-gray-300 mt-2">Pengguna</p>
+                            </form>
+
+                            <div class="grid grid-cols-3 gap-3 sm:gap-5 mt-4 lg:mt-6 pt-4 border-t border-white/15">
+                                <div class="text-center md:text-left">
+                                    <div class="text-[clamp(1.25rem,2.1vw,1.9rem)] font-bold" style="color: var(--accent-color);"><?php echo htmlspecialchars($stat_courts); ?></div>
+                                    <p class="text-xs sm:text-sm text-gray-300 mt-0.5">Lapangan</p>
                                 </div>
-                                <div class="text-center">
-                                    <div class="text-4xl font-bold" style="color: var(--accent-color);">5000+</div>
-                                    <p class="text-gray-300 mt-2">Booking</p>
+                                <div class="text-center md:text-left">
+                                    <div class="text-[clamp(1.25rem,2.1vw,1.9rem)] font-bold" style="color: var(--accent-color);"><?php echo htmlspecialchars($stat_users); ?></div>
+                                    <p class="text-xs sm:text-sm text-gray-300 mt-0.5">Pengguna</p>
+                                </div>
+                                <div class="text-center md:text-left">
+                                    <div class="text-[clamp(1.25rem,2.1vw,1.9rem)] font-bold" style="color: var(--accent-color);"><?php echo htmlspecialchars($stat_bookings); ?></div>
+                                    <p class="text-xs sm:text-sm text-gray-300 mt-0.5">Booking</p>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="relative">
-                            <div class="absolute inset-0 bg-gradient-to-r from-yellow-400 to-emerald-400 rounded-lg blur-2xl opacity-20"></div>
-                            <div class="relative bg-gradient-to-br from-emerald-400 to-yellow-300 rounded-lg p-1">
-                                <img src="https://via.placeholder.com/600x400/059669/FACC15?text=Badminton+Court" alt="Lapangan Badminton" class="w-full h-auto rounded-lg object-cover" style="height: 400px;">
+                        <div class="relative mt-2 md:mt-0 animate-fade-in-delay">
+                            <div class="absolute inset-0 bg-gradient-to-r from-yellow-400 to-emerald-400 rounded-xl blur-2xl opacity-20"></div>
+                            <div class="relative bg-gradient-to-br from-emerald-400 to-yellow-300 rounded-xl p-1 shadow-2xl">
+                                <img src="https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?auto=format&fit=crop&w=900&q=80" onerror="this.onerror=null;this.src='https://via.placeholder.com/600x400/059669/FACC15?text=Badminton+Court';" alt="Lapangan Badminton" class="w-full aspect-[16/10] max-h-[38vh] sm:max-h-[45vh] md:max-h-[55vh] lg:max-h-[360px] rounded-lg object-cover">
+                                <!-- Floating Badge Top-Left -->
+                                <div class="absolute top-3 left-3 bg-slate-900/85 backdrop-blur-md text-white px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold flex items-center gap-1.5 shadow-lg border border-white/10">
+                                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                                    <span><?php echo $available_courts_today; ?> Lapangan Tersedia</span>
+                                </div>
+                                <!-- Floating Badge Bottom-Right -->
+                                <div class="absolute bottom-3 right-3 bg-yellow-400 text-slate-900 px-3 py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-lg">
+                                    ⭐ 4.9 Rating Pemain
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -220,6 +294,35 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
                             </div>
                             <h3 class="text-2xl font-bold mb-3 text-center">Dukungan 24/7</h3>
                             <p class="text-gray-600 text-center">Tim support kami siap membantu Anda kapan saja. Chat, email, atau telepon.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- CARA BOOKING SECTION -->
+            <section class="py-16 bg-emerald-50/70">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-emerald-700 font-semibold text-sm uppercase tracking-wider">Alur Cepat</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold mt-2 mb-3">3 Langkah Mudah Booking</h2>
+                        <p class="text-base sm:text-lg text-gray-600">Pesan lapangan favorit Anda kurang dari 1 menit</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white rounded-xl p-7 shadow-sm hover:shadow-lg transition text-center border border-emerald-100">
+                            <div class="w-12 h-12 rounded-full bg-emerald-600 text-white font-bold text-xl flex items-center justify-center mx-auto mb-4">1</div>
+                            <h3 class="text-xl font-bold mb-2">Pilih Lapangan</h3>
+                            <p class="text-gray-600 text-sm sm:text-base">Telusuri daftar lapangan tersedia lengkap dengan lokasi, fasilitas, dan harga transparan.</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-7 shadow-sm hover:shadow-lg transition text-center border border-emerald-100">
+                            <div class="w-12 h-12 rounded-full bg-yellow-400 text-slate-900 font-bold text-xl flex items-center justify-center mx-auto mb-4">2</div>
+                            <h3 class="text-xl font-bold mb-2">Tentukan Jadwal</h3>
+                            <p class="text-gray-600 text-sm sm:text-base">Pilih tanggal dan jam bermain yang sesuai dengan waktu luang Anda dan tim.</p>
+                        </div>
+                        <div class="bg-white rounded-xl p-7 shadow-sm hover:shadow-lg transition text-center border border-emerald-100">
+                            <div class="w-12 h-12 rounded-full bg-emerald-600 text-white font-bold text-xl flex items-center justify-center mx-auto mb-4">3</div>
+                            <h3 class="text-xl font-bold mb-2">Konfirmasi & Main</h3>
+                            <p class="text-gray-600 text-sm sm:text-base">Selesaikan konfirmasi booking, simpan bukti pesanan, dan langsung siap bermain di lapangan.</p>
                         </div>
                     </div>
                 </div>
@@ -405,6 +508,49 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
                         <button class="bg-emerald-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-emerald-700 transition">
                             Tulis Review Anda
                         </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- FAQ SECTION -->
+            <section class="py-16 bg-slate-50">
+                <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-12">
+                        <span class="text-emerald-700 font-semibold text-sm uppercase tracking-wider">Bantuan</span>
+                        <h2 class="text-3xl sm:text-4xl font-bold mt-2 mb-3">Pertanyaan Umum (FAQ)</h2>
+                        <p class="text-base sm:text-lg text-gray-600">Jawaban cepat untuk pertanyaan yang sering diajukan</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <details class="group bg-white rounded-xl shadow-sm border border-slate-200 p-5" open>
+                            <summary class="flex justify-between items-center font-semibold text-slate-900 cursor-pointer list-none">
+                                <span>Bagaimana cara membatalkan atau mengubah jadwal booking?</span>
+                                <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+                            </summary>
+                            <p class="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Anda dapat menghubungi admin melalui tombol WhatsApp minimal 6 jam sebelum jadwal bermain untuk melakukan penjadwalan ulang atau pembatalan.
+                            </p>
+                        </details>
+
+                        <details class="group bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                            <summary class="flex justify-between items-center font-semibold text-slate-900 cursor-pointer list-none">
+                                <span>Apakah tersedia penyewaan raket dan shuttlecock di lokasi?</span>
+                                <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+                            </summary>
+                            <p class="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Ya, sebagian besar mitra lapangan kami menyediakan penyewaan raket dan penjualan shuttlecock di meja resepsionis.
+                            </p>
+                        </details>
+
+                        <details class="group bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+                            <summary class="flex justify-between items-center font-semibold text-slate-900 cursor-pointer list-none">
+                                <span>Metode pembayaran apa saja yang diterima?</span>
+                                <span class="text-emerald-600 transition group-open:rotate-180">▼</span>
+                            </summary>
+                            <p class="text-gray-600 text-sm sm:text-base mt-3 leading-relaxed">
+                                Pembayaran dapat dilakukan melalui transfer bank, QRIS, e-wallet, maupun pembayaran langsung di tempat sesuai ketentuan masing-masing lapangan.
+                            </p>
+                        </details>
                     </div>
                 </div>
             </section>
@@ -899,6 +1045,14 @@ $page_title = $titles[$current_page] ?? 'Booking Lapangan Badminton';
             </div>
         </div>
     </footer>
+
+    <!-- FLOATING WHATSAPP BUTTON -->
+    <a href="https://wa.me/6281234567890?text=Halo%20Admin%2C%20saya%20ingin%20bertanya%20tentang%20booking%20lapangan%20badminton." target="_blank" rel="noopener noreferrer" aria-label="Chat WhatsApp Admin" class="fixed bottom-5 right-5 z-50 bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-3 rounded-full shadow-2xl flex items-center gap-2 font-semibold text-sm transition transform hover:scale-105">
+        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24">
+            <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.47 0 .1 5.37.1 11.96c0 2.11.55 4.17 1.6 5.99L0 24l6.23-1.63a11.9 11.9 0 0 0 5.83 1.49h.01c6.59 0 11.96-5.37 11.96-11.96 0-3.19-1.24-6.19-3.51-8.42zM12.07 21.84h-.01a9.9 9.9 0 0 1-5.05-1.38l-.36-.22-3.7.97.99-3.61-.24-.37a9.89 9.89 0 0 1-1.52-5.27c0-5.46 4.44-9.9 9.9-9.9 2.64 0 5.13 1.03 7 2.9a9.84 9.84 0 0 1 2.9 7c0 5.46-4.44 9.88-9.91 9.88zm5.43-7.41c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.22 3.08c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+        </svg>
+        <span class="hidden sm:inline">Chat Admin</span>
+    </a>
 
     <script>
         function toggleMobileMenu() {
